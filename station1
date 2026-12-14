@@ -49,7 +49,7 @@
         <div>
           <h2 class="text-base font-bold text-amber-900">Want to recreate this in Google Sheets?</h2>
           <p class="text-sm text-amber-800 mt-1">
-            You can have students play right here in the browser, <strong>OR</strong> copy the problem bank below into a Google Sheet (`A2:A13`) and use Conditional Formatting custom formulas (e.g., <code class="bg-amber-100 px-1.5 py-0.5 rounded text-amber-950 font-mono">=$B$2=12</code>) to reveal pixel colors!
+            You can have students play right here in the browser, <strong>OR</strong> copy the problem bank below into a Google Sheet (<code>A2:A13</code>) and use Conditional Formatting custom formulas (e.g., <code class="bg-amber-100 px-1.5 py-0.5 rounded text-amber-950 font-mono">=$B$2=12</code>) to reveal pixel colors!
           </p>
         </div>
         <button id="closeGuideBtn" class="text-amber-700 hover:text-amber-950 font-bold text-sm px-2 py-1">✕ Close</button>
@@ -146,13 +146,6 @@
     ];
 
     // 2. 12x12 Pixel Art Pattern: Cute Rocket Ship in Space
-    // Color key:
-    // 0: Sky/Space Background (#1e293b - slate-800)
-    // 1: Rocket Body White (#f8fafc - slate-50)
-    // 2: Rocket Nose & Fins Red (#ef4444 - red-500)
-    // 3: Rocket Window Blue (#38bdf8 - sky-400)
-    // 4: Rocket Flame Orange/Yellow (#f59e0b - amber-500)
-    // 5: Stars Yellow (#fde047 - yellow-300)
     const colorPalette = {
       0: "#1e293b",
       1: "#f8fafc",
@@ -177,16 +170,14 @@
       [0, 0, 0, 0, 0, 4, 4, 0, 0, 5, 0, 0]
     ];
 
-    // Map each of the 144 cells deterministically to one of the 12 problems (12 pixels per problem)
+    // Map each of the 144 cells deterministically to one of the 12 problems
     const pixelOwners = [];
     for (let i = 0; i < 144; i++) {
-      // Spread pixels across the grid using a prime step so the picture reveals evenly
       pixelOwners.push(((i * 7) % 12) + 1);
     }
 
     const solvedSet = new Set();
 
-    // Initialize UI
     function init() {
       renderProblems();
       renderGrid();
@@ -264,7 +255,6 @@
       }
 
       const numVal = parseFloat(rawVal);
-      // Compare with slight floating-point tolerance
       const isCorrect = !isNaN(numVal) && Math.abs(numVal - prob.ans) < 0.0001;
 
       if (isCorrect) {
@@ -317,12 +307,10 @@
     }
 
     function setupEvents() {
-      // Check answer on Enter key or blur
       document.querySelectorAll(".answer-input").forEach((input) => {
         input.addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
             checkAnswer(input);
-            // Move focus to next unsolved input
             const nextId = Number(input.dataset.id) + 1;
             const nextInput = document.querySelector(`.answer-input[data-id="${nextId}"]`);
             if (nextInput) nextInput.focus();
@@ -331,7 +319,6 @@
         input.addEventListener("blur", () => checkAnswer(input));
       });
 
-      // Reset button
       document.getElementById("resetBtn").addEventListener("click", () => {
         solvedSet.clear();
         document.querySelectorAll(".answer-input").forEach((inp) => {
@@ -340,7 +327,6 @@
         });
       });
 
-      // Toggle Teacher Google Sheets Guide
       const guide = document.getElementById("teacherGuide");
       document.getElementById("toggleGuideBtn").addEventListener("click", () => {
         guide.classList.toggle("hidden");
@@ -349,7 +335,6 @@
         guide.classList.add("hidden");
       });
 
-      // Copy TSV for Google Sheets
       document.getElementById("copyTsvBtn").addEventListener("click", () => {
         const lines = ["Problem\tStudent Answer\tConditional Formatting Formula"];
         problems.forEach((p, idx) => {
